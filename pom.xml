@@ -22,12 +22,15 @@
 	<name>spring-security-labs</name>
 
 	<modules>
+		<module>contracts</module>
 		<module>task-service</module>
 		<module>scheduler-service</module>
 	</modules>
 
 	<properties>
 		<java.version>21</java.version>
+		<grpc.version>1.85.0</grpc.version>
+		<protobuf.version>3.25.9</protobuf.version>
 	</properties>
 
 	<dependencies>

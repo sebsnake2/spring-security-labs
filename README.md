@@ -161,20 +161,6 @@ The complete Maven reactor build also finishes with `BUILD SUCCESS` for:
 - `task-service`
 - `scheduler-service`
 
-## Technologies
-
-- Java 21
-- Spring Boot 4
-- Spring Security
-- Spring AOP
-- Spring Async
-- Keycloak
-- PostgreSQL
-- Liquibase
-- JUnit 5
-- Mockito
-- Maven
-
 ### Lab 8 — Message Brokers
 
 The project was extended with asynchronous communication between `task-service` and `scheduler-service` using RabbitMQ.
@@ -217,3 +203,75 @@ The complete Maven reactor also successfully passes all previous and current tes
 - `scheduler-service` — 17 tests passed
 - 53 tests passed in total
 - `mvn clean verify` — `BUILD SUCCESS`
+
+### Lab 9 — REST and gRPC Integration
+
+The project was extended with interchangeable REST and gRPC communication between `task-service` and `scheduler-service`.
+
+#### Architecture
+- `task-service` acts as Service A
+- `scheduler-service` acts as Service B
+- business logic depends only on port interfaces
+- REST and gRPC are implemented as interchangeable adapters
+- transport is selected through configuration without changing business code
+
+#### Implemented
+- separate `contracts` Maven module
+- one `.proto` contract with 3 RPC operations
+- Java gRPC classes are generated during Maven build and are not stored manually in the repository
+- 3 business operations:
+    - processing status lookup
+    - last processed time lookup
+    - processed event count lookup
+- declarative REST client based on Spring HTTP Service Client
+- REST base URL is configurable
+- REST connect and read timeouts are configurable
+- gRPC server in `scheduler-service`
+- configurable gRPC server port
+- gRPC server is disabled by default
+- gRPC server starts and stops together with the Spring application
+- configurable gRPC client host, port and deadline
+- deadline is applied to every gRPC request
+- transport is selected through `integration.scheduler.transport`
+- supported values: `http` and `grpc`
+- invalid transport configuration prevents application startup
+- REST `404` and gRPC `NOT_FOUND` are mapped to the same application exception
+- REST connection errors, HTTP 5xx, gRPC `UNAVAILABLE` and `DEADLINE_EXCEEDED` are mapped to service-unavailable errors
+- controllers and application services do not depend directly on REST or gRPC APIs
+- Docker configuration uses service names instead of `localhost`
+
+#### Lab 9 Tests
+11 Lab 9 tests were added:
+
+- `GrpcTaskProcessingServiceTest` — 4 tests
+- `IntegrationTransportSelectionTest` — 3 tests
+- `TaskProcessingAdapterErrorMappingTest` — 4 tests
+
+Live verification was also completed for both transports.
+
+With `SCHEDULER_TRANSPORT=http`:
+- processing status — `200 OK`
+- last processed time — `200 OK`
+- event count — `200 OK`
+- missing task — `404`
+
+With `SCHEDULER_TRANSPORT=grpc`:
+- the same application endpoints return the same successful results
+- missing task is also mapped to `404`
+- no business code or controller code is changed when switching transport
+
+The complete multi-module project successfully passes `mvn clean verify` with `BUILD SUCCESS`.
+
+## Technologies
+
+- Java 21
+- Spring Boot 4
+- Spring Security
+- Spring AOP
+- Spring Async
+- Keycloak
+- PostgreSQL
+- Liquibase
+- JUnit 5
+- Mockito
+- Maven

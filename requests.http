@@ -106,3 +106,19 @@ Authorization: Bearer {{access_token}}
 ### Method security as ADMIN - expected 200
 GET http://localhost:8080/api/method-security/test
 Authorization: Bearer {{admin_access_token}}
+
+### Lab 9 - HTTP - Status
+GET http://localhost:8080/api/task-processing/14/status
+Authorization: Bearer {{access_token}}
+
+### Lab 9 - HTTP - Last processed
+GET http://localhost:8080/api/task-processing/14/last-processed
+Authorization: Bearer {{access_token}}
+
+### Lab 9 - HTTP - Event count
+GET http://localhost:8080/api/task-processing/14/event-count
+Authorization: Bearer {{access_token}}
+
+### Lab 9 - HTTP - Not found
+GET http://localhost:8080/api/task-processing/999999/status
+Authorization: Bearer {{access_token}}

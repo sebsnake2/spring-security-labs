@@ -1,0 +1,38 @@
+syntax = "proto3";
+
+package taskprocessing.v1;
+
+option java_multiple_files = true;
+option java_package = "com.example.contracts.taskprocessing.v1";
+option java_outer_classname = "TaskProcessingProto";
+
+import "google/protobuf/timestamp.proto";
+
+service TaskProcessingService {
+
+  rpc GetProcessingStatus(TaskIdRequest)
+      returns (ProcessingStatusResponse);
+
+  rpc GetLastProcessedAt(TaskIdRequest)
+      returns (LastProcessedAtResponse);
+
+  rpc GetEventCount(TaskIdRequest)
+      returns (EventCountResponse);
+}
+
+message TaskIdRequest {
+  int64 task_id = 1;
+}
+
+message ProcessingStatusResponse {
+  string event_type = 1;
+  string task_status = 2;
+}
+
+message LastProcessedAtResponse {
+  google.protobuf.Timestamp processed_at = 1;
+}
+
+message EventCountResponse {
+  int64 count = 1;
+}

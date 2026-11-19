@@ -8,4 +8,5 @@ WORKDIR /app
 ENV RABBITMQ_HOST=rabbitmq
 COPY --from=build /app/scheduler-service/target/*.jar app.jar
 EXPOSE 8081
+EXPOSE 9090
 ENTRYPOINT ["java", "-jar", "app.jar"]
