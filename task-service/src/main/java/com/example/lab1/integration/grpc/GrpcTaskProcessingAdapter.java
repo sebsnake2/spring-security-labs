@@ -8,28 +8,25 @@ import com.example.contracts.taskprocessing.v1.TaskProcessingServiceGrpc;
 import com.example.lab1.integration.config.GrpcClientProperties;
 import com.example.lab1.integration.exception.SchedulerServiceUnavailableException;
 import com.example.lab1.integration.exception.TaskProcessingNotFoundException;
-import com.example.lab1.integration.port.TaskEventCountLookup;
-import com.example.lab1.integration.port.TaskLastProcessedLookup;
-import com.example.lab1.integration.port.TaskProcessingStatusLookup;
 import io.grpc.Status;
 import io.grpc.StatusRuntimeException;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
+import com.example.lab1.integration.port.TaskProcessingPort;
+import org.springframework.beans.factory.annotation.Qualifier;
 
 import java.time.Instant;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 
 @Component
+@Qualifier("rawTaskProcessingPort")
 @ConditionalOnProperty(
         prefix = "integration.scheduler",
         name = "transport",
         havingValue = "grpc"
 )
-public class GrpcTaskProcessingAdapter implements
-        TaskProcessingStatusLookup,
-        TaskLastProcessedLookup,
-        TaskEventCountLookup {
+public class GrpcTaskProcessingAdapter implements TaskProcessingPort {
 
     private final TaskProcessingServiceGrpc.TaskProcessingServiceBlockingStub stub;
     private final GrpcClientProperties properties;

@@ -122,3 +122,29 @@ Authorization: Bearer {{access_token}}
 ### Lab 9 - HTTP - Not found
 GET http://localhost:8080/api/task-processing/999999/status
 Authorization: Bearer {{access_token}}
+
+### Lab 10 - Idempotency - First request
+POST http://localhost:8080/api/tasks
+Authorization: Bearer {{access_token}}
+Content-Type: application/json
+Idempotency-Key: lab10-task-001
+
+{
+  "title": "Lab 10 idempotency test",
+  "description": "Same request must create only one task",
+  "status": "TODO",
+  "priority": "HIGH"
+}
+
+### Lab 10 - Idempotency - Same key again
+POST http://localhost:8080/api/tasks
+Authorization: Bearer {{access_token}}
+Content-Type: application/json
+Idempotency-Key: lab10-task-001
+
+{
+  "title": "Lab 10 idempotency test",
+  "description": "Same request must create only one task",
+  "status": "TODO",
+  "priority": "HIGH"
+}

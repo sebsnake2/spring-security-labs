@@ -2,30 +2,27 @@ package com.example.lab1.integration.http;
 
 import com.example.lab1.integration.exception.SchedulerServiceUnavailableException;
 import com.example.lab1.integration.exception.TaskProcessingNotFoundException;
-import com.example.lab1.integration.port.TaskEventCountLookup;
-import com.example.lab1.integration.port.TaskLastProcessedLookup;
-import com.example.lab1.integration.port.TaskProcessingStatusLookup;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClientResponseException;
+import com.example.lab1.integration.port.TaskProcessingPort;
+import org.springframework.beans.factory.annotation.Qualifier;
 
 import java.time.Instant;
 import java.util.function.Supplier;
 
 @Component
+@Qualifier("rawTaskProcessingPort")
 @ConditionalOnProperty(
         prefix = "integration.scheduler",
         name = "transport",
         havingValue = "http",
         matchIfMissing = true
 )
-public class HttpTaskProcessingAdapter implements
-        TaskProcessingStatusLookup,
-        TaskLastProcessedLookup,
-        TaskEventCountLookup {
+public class HttpTaskProcessingAdapter implements TaskProcessingPort {
 
     private final SchedulerHttpClient client;
 

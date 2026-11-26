@@ -1,8 +1,6 @@
 package com.example.lab1.service;
 
-import com.example.lab1.integration.port.TaskEventCountLookup;
-import com.example.lab1.integration.port.TaskLastProcessedLookup;
-import com.example.lab1.integration.port.TaskProcessingStatusLookup;
+import com.example.lab1.integration.port.TaskProcessingPort;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
@@ -10,29 +8,23 @@ import java.time.Instant;
 @Service
 public class TaskProcessingIntegrationService {
 
-    private final TaskProcessingStatusLookup statusLookup;
-    private final TaskLastProcessedLookup lastProcessedLookup;
-    private final TaskEventCountLookup eventCountLookup;
+    private final TaskProcessingPort taskProcessingPort;
 
     public TaskProcessingIntegrationService(
-            TaskProcessingStatusLookup statusLookup,
-            TaskLastProcessedLookup lastProcessedLookup,
-            TaskEventCountLookup eventCountLookup
+            TaskProcessingPort taskProcessingPort
     ) {
-        this.statusLookup = statusLookup;
-        this.lastProcessedLookup = lastProcessedLookup;
-        this.eventCountLookup = eventCountLookup;
+        this.taskProcessingPort = taskProcessingPort;
     }
 
     public String getProcessingStatus(Long taskId) {
-        return statusLookup.getProcessingStatus(taskId);
+        return taskProcessingPort.getProcessingStatus(taskId);
     }
 
     public Instant getLastProcessedAt(Long taskId) {
-        return lastProcessedLookup.getLastProcessedAt(taskId);
+        return taskProcessingPort.getLastProcessedAt(taskId);
     }
 
     public long getEventCount(Long taskId) {
-        return eventCountLookup.getEventCount(taskId);
+        return taskProcessingPort.getEventCount(taskId);
     }
 }

@@ -45,3 +45,7 @@ integration:
     server:
       enabled: ${GRPC_SERVER_ENABLED:false}
       port: ${GRPC_SERVER_PORT:9090}
+
+lab10:
+  scheduled:
+    cron: "${LAB10_SCHEDULED_CRON:*/10 * * * * *}"

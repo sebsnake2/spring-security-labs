@@ -41,3 +41,6 @@ databaseChangeLog:
                   type: TIMESTAMP
                   constraints:
                     nullable: false
+  - include:
+     file: 009-idempotency-records.sql
+     relativeToChangelogFile: true

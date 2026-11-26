@@ -45,4 +45,18 @@ public class IntegrationExceptionHandler {
             Instant timestamp
     ) {
     }
+
+    @ExceptionHandler(SchedulerCircuitOpenException.class)
+    public ResponseEntity<ErrorResponse> handleCircuitOpen(
+            SchedulerCircuitOpenException ex
+    ) {
+        return ResponseEntity
+                .status(HttpStatus.SERVICE_UNAVAILABLE)
+                .body(new ErrorResponse(
+                        503,
+                        "SERVICE_UNAVAILABLE",
+                        ex.getMessage(),
+                        Instant.now()
+                ));
+    }
 }

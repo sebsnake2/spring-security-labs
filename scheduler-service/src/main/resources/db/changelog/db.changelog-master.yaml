@@ -10,3 +10,7 @@ databaseChangeLog:
   - include:
       file: 008-processed-task-events.sql
       relativeToChangelogFile: true
+
+  - include:
+      file: 009-shedlock.sql
+      relativeToChangelogFile: true

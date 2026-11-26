@@ -61,3 +61,29 @@ spring:
         base-url: ${SCHEDULER_REST_URL:http://localhost:8081}
         connect-timeout: ${SCHEDULER_HTTP_CONNECT_TIMEOUT:2s}
         read-timeout: ${SCHEDULER_HTTP_READ_TIMEOUT:3s}
+
+resilience4j:
+  retry:
+    instances:
+      schedulerService:
+        max-attempts: ${SCHEDULER_RETRY_MAX_ATTEMPTS:3}
+        wait-duration: ${SCHEDULER_RETRY_WAIT_DURATION:300ms}
+        retry-exceptions:
+          - com.example.lab1.integration.exception.SchedulerServiceUnavailableException
+        ignore-exceptions:
+          - com.example.lab1.integration.exception.TaskProcessingNotFoundException
+
+  circuitbreaker:
+    instances:
+      schedulerService:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: ${SCHEDULER_CB_WINDOW_SIZE:4}
+        minimum-number-of-calls: ${SCHEDULER_CB_MIN_CALLS:4}
+        failure-rate-threshold: ${SCHEDULER_CB_FAILURE_RATE:50}
+        wait-duration-in-open-state: ${SCHEDULER_CB_OPEN_DURATION:5s}
+        permitted-number-of-calls-in-half-open-state: ${SCHEDULER_CB_HALF_OPEN_CALLS:2}
+        automatic-transition-from-open-to-half-open-enabled: true
+        record-exceptions:
+          - com.example.lab1.integration.exception.SchedulerServiceUnavailableException
+        ignore-exceptions:
+          - com.example.lab1.integration.exception.TaskProcessingNotFoundException

@@ -5,6 +5,10 @@ import com.example.lab1.service.TaskService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import com.example.lab1.service.IdempotencyService;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.RequestHeader;
 
 import java.util.List;
 
@@ -13,9 +17,11 @@ import java.util.List;
 public class TaskController {
 
     private final TaskService taskService;
+    private final IdempotencyService idempotencyService;
 
-    public TaskController(TaskService taskService) {
+    public TaskController(TaskService taskService, IdempotencyService idempotencyService) {
         this.taskService = taskService;
+        this.idempotencyService = idempotencyService;
     }
 
     @GetMapping
@@ -29,9 +35,24 @@ public class TaskController {
     }
 
     @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public TaskDto create(@Valid @RequestBody TaskDto taskDto) {
-        return taskService.create(taskDto);
+    public ResponseEntity<TaskDto> create(
+            @Valid @RequestBody TaskDto taskDto,
+            @RequestHeader(
+                    value = "Idempotency-Key",
+                    required = false
+            ) String idempotencyKey,
+            Authentication authentication
+    ) {
+        IdempotencyService.Result result =
+                idempotencyService.execute(
+                        authentication.getName(),
+                        idempotencyKey,
+                        () -> taskService.create(taskDto)
+                );
+
+        return ResponseEntity
+                .status(result.status())
+                .body(result.body());
     }
 
     @PutMapping("/{id}")
