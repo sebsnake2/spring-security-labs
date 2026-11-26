@@ -262,6 +262,143 @@ With `SCHEDULER_TRANSPORT=grpc`:
 
 The complete multi-module project successfully passes `mvn clean verify` with `BUILD SUCCESS`.
 
+### Lab 10 — Resilience
+
+The project was extended with resilience patterns for interservice communication, idempotent request processing, and distributed locking for scheduled jobs.
+
+#### Resilience4j
+
+Resilience4j was added to `task-service` as a decorator around the existing task-processing integration port.
+
+Implemented:
+- Retry for temporary service failures
+- Circuit Breaker for repeated failures
+- Fallback for an open circuit
+- configurable retry attempts and delay
+- configurable sliding window size
+- configurable failure-rate threshold
+- configurable open-state duration
+- configurable half-open probe count
+- `NOT_FOUND` errors are ignored by Retry and Circuit Breaker
+- temporary service-unavailable errors participate in Retry and Circuit Breaker
+- custom `SchedulerCircuitOpenException`
+- open circuit is mapped to HTTP `503 Service Unavailable`
+- Retry attempts are written to application logs
+- Circuit Breaker state transitions are written to application logs
+- controllers and business services remain independent of Resilience4j
+
+Live verification confirmed transitions including:
+
+```text
+CLOSED -> OPEN
+OPEN -> HALF_OPEN
+```
+
+and multiple retry attempts when `scheduler-service` was unavailable.
+
+#### Idempotency-Key
+
+Idempotency support was added to the existing:
+
+```text
+POST /api/tasks
+```
+
+The endpoint accepts the optional request header:
+
+```text
+Idempotency-Key
+```
+
+Implemented:
+- first request with a new key creates the task and stores the response
+- repeated request with the same key returns the stored response
+- repeated request does not create another task
+- the idempotency key is scoped by authenticated user
+- the same key used by different users represents different requests
+- requests without `Idempotency-Key` continue to work normally
+- blank and excessively long keys are rejected
+- failed requests are not stored as successful idempotent responses
+- PostgreSQL unique constraint protects `(user_id, idempotency_key)`
+- concurrent duplicate requests are protected using `INSERT ... ON CONFLICT DO NOTHING`
+
+Manual verification confirmed that two POST requests with the same key returned the same task ID and only one task record was created in the database.
+
+#### ShedLock
+
+Distributed locking was added to `scheduler-service` for a scheduled maintenance job.
+
+Implemented:
+- `@Scheduled` task
+- ShedLock JDBC provider
+- PostgreSQL-backed lock storage
+- configurable cron expression
+- `@SchedulerLock`
+- database time is used for lock calculations
+- scheduled execution is protected when multiple service instances are running
+- execution logs contain the instance identifier
+
+The application was started as two independent instances:
+
+```text
+instance-1 -> port 8081
+instance-2 -> port 8082
+```
+
+Both instances used the same PostgreSQL database.
+
+Verification confirmed that only one instance executes the protected scheduled task at a given time.
+
+The lock is persisted in the `shedlock` table with:
+- lock name
+- `lock_until`
+- `locked_at`
+- `locked_by`
+
+#### Lab 10 Tests
+
+Added tests include:
+- `IdempotencyServiceTest` — 5 tests
+- `LockedMaintenanceJobTest` — ShedLock configuration verification
+
+The complete multi-module project successfully passes:
+
+```text
+mvn clean verify
+```
+
+Final reactor result:
+
+```text
+spring-security-labs   SUCCESS
+contracts              SUCCESS
+task-service           SUCCESS
+scheduler-service      SUCCESS
+
+BUILD SUCCESS
+```
+
+Final `scheduler-service` test result:
+
+```text
+Tests run: 22
+Failures: 0
+Errors: 0
+Skipped: 0
+```
+
+#### Manual verification
+
+Manual verification was completed for all three resilience areas:
+
+- Resilience4j retry attempts are logged when `scheduler-service` becomes unavailable
+- Circuit Breaker transitions from `CLOSED` to `OPEN` and later to `HALF_OPEN`
+- repeated POST requests with the same `Idempotency-Key` return the same task ID
+- only one task is stored for repeated requests with the same key
+- two running `scheduler-service` instances use the same ShedLock database lock
+- only one instance executes the protected scheduled job at a time
+- ShedLock state is persisted in PostgreSQL
+
 ## Technologies
 
 - Java 21
