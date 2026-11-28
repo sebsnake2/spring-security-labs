@@ -3,6 +3,8 @@ target/
 .mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
+lab11-tasks.csv
+task-service/imports/
 
 ### STS ###
 .apt_generated
