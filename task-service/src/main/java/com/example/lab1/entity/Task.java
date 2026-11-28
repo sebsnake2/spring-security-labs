@@ -2,12 +2,15 @@ package com.example.lab1.entity;
 
 import jakarta.persistence.*;
 
-import java.time.LocalDateTime;
 import java.util.Objects;
+import org.hibernate.envers.Audited;
+import org.hibernate.envers.AuditTable;
 
 @Entity
 @Table(name = "tasks")
-public class Task {
+@Audited
+@AuditTable(value = "tasks_aud")
+public class Task extends AuditableEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -24,9 +27,6 @@ public class Task {
 
     @Column(nullable = false)
     private String priority;
-
-    @Column(name = "created_at", nullable = false)
-    private LocalDateTime createdAt;
 
     @Override
     public boolean equals(Object o) {
@@ -81,13 +81,5 @@ public class Task {
 
     public void setPriority(String priority) {
         this.priority = priority;
-    }
-
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
     }
 }

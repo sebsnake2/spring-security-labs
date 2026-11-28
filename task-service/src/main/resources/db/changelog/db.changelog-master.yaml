@@ -44,3 +44,15 @@ databaseChangeLog:
   - include:
      file: 009-idempotency-records.sql
      relativeToChangelogFile: true
+
+  - include:
+      file: 010-task-audit-fields.sql
+      relativeToChangelogFile: true
+
+  - include:
+      file: 011-audit-import-tables.sql
+      relativeToChangelogFile: true
+
+  - include:
+      file: 012-spring-batch-schema.sql
+      relativeToChangelogFile: true

@@ -14,6 +14,17 @@ spring:
   application:
     name: task-service
 
+  batch:
+    job:
+      enabled: false
+    jdbc:
+      initialize-schema: never
+
+  servlet:
+    multipart:
+      max-file-size: ${IMPORT_MAX_FILE_SIZE:100MB}
+      max-request-size: ${IMPORT_MAX_REQUEST_SIZE:100MB}
+
   rabbitmq:
     host: ${RABBITMQ_HOST:localhost}
     port: ${RABBITMQ_PORT:5672}
@@ -87,3 +98,9 @@ resilience4j:
           - com.example.lab1.integration.exception.SchedulerServiceUnavailableException
         ignore-exceptions:
           - com.example.lab1.integration.exception.TaskProcessingNotFoundException
+
+lab11:
+  import:
+    chunk-size: ${IMPORT_CHUNK_SIZE:10}
+    skip-limit: ${IMPORT_SKIP_LIMIT:3}
+    directory: ${IMPORT_DIRECTORY:./imports}

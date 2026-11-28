@@ -148,3 +148,47 @@ Idempotency-Key: lab10-task-001
   "status": "TODO",
   "priority": "HIGH"
 }
+
+### Lab 11 - Start CSV import
+POST http://localhost:8080/api/admin/imports
+Authorization: Bearer {{admin_access_token}}
+Content-Type: multipart/form-data; boundary=Lab11Boundary
+
+--Lab11Boundary
+Content-Disposition: form-data; name="file"; filename="lab11-tasks.csv"
+Content-Type: text/csv
+
+< ./lab11-tasks.csv
+--Lab11Boundary--
+
+### Lab 11 - Import status
+GET http://localhost:8080/api/admin/imports/1
+Authorization: Bearer {{admin_access_token}}
+
+### Lab 11 - Force CSV import
+POST http://localhost:8080/api/admin/imports?force=true
+Authorization: Bearer {{admin_access_token}}
+Content-Type: multipart/form-data; boundary=Lab11Boundary
+
+--Lab11Boundary
+Content-Disposition: form-data; name="file"; filename="lab11-tasks.csv"
+Content-Type: text/csv
+
+< ./lab11-tasks.csv
+--Lab11Boundary--
+
+### Lab 11 - Update imported task
+PUT http://localhost:8080/api/tasks/18
+Authorization: Bearer {{admin_access_token}}
+Content-Type: application/json
+
+{
+  "title": "Lab 11 imported task",
+  "description": "Updated manually after CSV import",
+  "status": "DONE",
+  "priority": "HIGH"
+}
+
+### Lab 11 - Task audit history
+GET http://localhost:8080/api/admin/audit/tasks/18
+Authorization: Bearer {{admin_access_token}}
