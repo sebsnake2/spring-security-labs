@@ -192,3 +192,27 @@ Content-Type: application/json
 ### Lab 11 - Task audit history
 GET http://localhost:8080/api/admin/audit/tasks/18
 Authorization: Bearer {{admin_access_token}}
+
+### Lab 12 - Task PDF first request
+GET http://localhost:8080/api/tasks/18/pdf
+Authorization: Bearer {{admin_access_token}}
+
+### Lab 12 - Task PDF after restart
+GET http://localhost:8080/api/tasks/18/pdf
+Authorization: Bearer {{admin_access_token}}
+
+### Lab 12 - ADMIN tasks PDF report
+GET http://localhost:8080/api/admin/reports/tasks.pdf
+Authorization: Bearer {{admin_access_token}}
+
+>>! {{$projectRoot}}\tasks-report.pdf
+
+### Lab 12 - ADMIN tasks CSV export
+GET http://localhost:8080/api/admin/reports/tasks.csv
+Authorization: Bearer {{admin_access_token}}
+
+>>! {{$projectRoot}}\tasks.csv
+
+### Lab 12 - PDF report limit
+GET http://localhost:8080/api/admin/reports/tasks.pdf
+Authorization: Bearer {{admin_access_token}}

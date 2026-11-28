@@ -319,6 +319,41 @@ Verification:
 BUILD SUCCESS
 ```
 
+## Lab 12 — Reporting
+
+Implemented:
+
+- PDF generation using FreeMarker and OpenHTMLtoPDF.
+- Separate print DTOs; dates, timezone and summary values are calculated in Java.
+- Shared PDF styles included through FreeMarker `#include`.
+- Embedded font with startup validation for Ukrainian text support.
+- Individual Task PDF:
+  - `GET /api/tasks/{id}/pdf`
+- Generated Task PDF is persisted in PostgreSQL and reused on subsequent requests and after application restart.
+- SHA-256 hash is returned to verify PDF idempotency.
+- ADMIN PDF report:
+  - `GET /api/admin/reports/tasks.pdf`
+- PDF report includes a repeating table header and page numbering.
+- Configurable maximum record limit with `422 Unprocessable Entity` when exceeded.
+- Streaming ADMIN CSV export:
+  - `GET /api/admin/reports/tasks.csv`
+- CSV records are read from the database in batches instead of loading the entire dataset into memory.
+- PDF document storage is created through Liquibase migration.
+
+Verification:
+
+- initial PDF generation and cached PDF reuse
+- same PDF returned after application restart
+- ADMIN PDF report generation
+- Ukrainian text rendering
+- streaming CSV export
+- PDF report record limit
+- full Maven test suite
+
+```text
+BUILD SUCCESS
+```
+
 ## Technologies
 
 - Java 21

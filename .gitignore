@@ -35,3 +35,6 @@ build/
 .vscode/
 
 http-client.private.env.json
+
+tasks.csv
+tasks-report.pdf

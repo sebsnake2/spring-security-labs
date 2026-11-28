@@ -104,3 +104,12 @@ lab11:
     chunk-size: ${IMPORT_CHUNK_SIZE:10}
     skip-limit: ${IMPORT_SKIP_LIMIT:3}
     directory: ${IMPORT_DIRECTORY:./imports}
+
+lab12:
+  pdf:
+    font-path: ${PDF_FONT_PATH:C:/Windows/Fonts/arial.ttf}
+    report-max-records: ${PDF_REPORT_MAX_RECORDS:100}
+    zone: ${PDF_ZONE:Europe/Kyiv}
+
+  csv:
+    page-size: ${CSV_EXPORT_PAGE_SIZE:500}

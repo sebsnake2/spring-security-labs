@@ -56,3 +56,7 @@ databaseChangeLog:
   - include:
       file: 012-spring-batch-schema.sql
       relativeToChangelogFile: true
+
+  - include:
+      file: 013-task-pdf-documents.sql
+      relativeToChangelogFile: true
